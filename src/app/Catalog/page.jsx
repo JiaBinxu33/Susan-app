@@ -61,7 +61,7 @@ export default function CatalogPage() {
           }}
         >
           {/* 左侧两章 */}
-          <div style={{ display: "flex", gap: "5vw" }}>
+          <div style={{ display: "flex", gap: "6vw" }}>
             {chapters.slice(0, 2).map((ch, idx) => (
               <ChapterNav
                 key={idx}
@@ -84,6 +84,7 @@ export default function CatalogPage() {
               justifyContent: "center",
               position: "relative",
               flexShrink: 0,
+              margin: "0 20px",
             }}
           >
             <img
@@ -145,42 +146,53 @@ export default function CatalogPage() {
   );
 }
 
-// --- 主要修改在这里 ---
+// --- 请使用这个最终版本替换 ChapterNav 组件 ---
 function ChapterNav({ label, number, childrenChapters, hovered, onHover }) {
   return (
     <div
       style={{
+        position: "relative",
+        cursor: "pointer",
         minWidth: 110,
         textAlign: "center",
-        cursor: "pointer",
-        position: "relative", // 必须是 relative，为子元素的 absolute 定位提供基准
-        fontFamily: "BELLB",
-        fontSize: 28,
-        letterSpacing: 2,
-        color: "#222",
-        lineHeight: 1.2,
         userSelect: "none",
       }}
       onMouseEnter={() => onHover(true)}
       onMouseLeave={() => onHover(false)}
     >
-      {/* 主标题和章节编号，这部分的高度将决定组件在布局中的高度 */}
-      <div>
+      {/* 主标题和章节编号 */}
+      <div
+        style={{
+          fontFamily: "BELLB",
+          fontSize: 28,
+          letterSpacing: 2,
+          color: "#222",
+          lineHeight: 1.2,
+          transform: hovered ? "scale(1.1)" : "scale(1)",
+          transition: "transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+        }}
+      >
         <span>{label}</span>
         <span style={{ marginLeft: 12 }}>{number}</span>
       </div>
 
-      {/* 下方 hover 出现的所有内容，现在被包裹在一个绝对定位的容器里 */}
+      {/* 下方 hover 出现的所有内容 */}
       <div
         style={{
           opacity: hovered ? 1 : 0,
-          transition: "opacity 0.35s ease-in-out",
-          pointerEvents: hovered ? "auto" : "none", // hover时可交互，否则忽略
+          transform: `translateX(-50%) ${
+            hovered ? "translateY(0)" : "translateY(-10px)"
+          }`, // 合并 transform 属性
+          transition: "opacity 0.35s ease, transform 0.35s ease",
+          pointerEvents: hovered ? "auto" : "none",
           position: "absolute",
-          top: "100%", // 从父元素底部开始
-          left: "50%", // 水平居中
-          transform: "translateX(-50%)", // 水平居中
-          marginTop: 25, // 与上方 "CHAPTER" 的间距
+          top: "100%",
+          left: "50%",
+
+          // --- 核心改动在这里 ---
+          // 移除 marginTop: 25,
+          paddingTop: 25, // 使用内边距来创建鼠标可以滑过的“桥梁”或“安全区”
+
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -203,7 +215,7 @@ function ChapterNav({ label, number, childrenChapters, hovered, onHover }) {
             height: 52,
             background: "#222",
             borderRadius: 1,
-            margin: "16px 0", // 控制与小球和二级菜单的间距
+            margin: "16px 0",
           }}
         />
         {/* 二级章节 */}
@@ -216,7 +228,7 @@ function ChapterNav({ label, number, childrenChapters, hovered, onHover }) {
             color: "#222",
             fontFamily: "BELLB",
             fontWeight: 400,
-            whiteSpace: "nowrap", // 防止二级标题换行
+            whiteSpace: "nowrap",
           }}
         >
           {childrenChapters.map((sub) => (
